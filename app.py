@@ -12,7 +12,7 @@ CONF_THRESHOLD = 0.5      # raise if false coins appear, lower if coins are miss
 OVERLAP_THRESHOLD = 0.5   # lower if one coin gets counted twice
 INSIDE_THRESHOLD = 0.7    # drop a box that sits mostly inside a more confident box
 MAX_SIDE = 1600           # photos are shrunk to this size before detection
-TILES = 2                 # 1 = whole photo in one call, 2 = 2x2 tiles (4 calls), 3 = 3x3 (9 calls)
+TILES = 1                 # 1 = whole photo in one call, 2 = 2x2 tiles (4 calls), 3 = 3x3 (9 calls)
 TILE_OVERLAP = 0.2        # how much neighbouring tiles overlap
 
 VALUES = {
@@ -334,8 +334,10 @@ else:
 
 # ---------- Result ----------
 if file is not None:
+    dense = st.toggle("Dense pile mode (slower, less accurate for denominations)", value=False)
+
     with st.spinner("Counting..."):
-        image, raw_preds = detect(file.getvalue(), TILES)
+        image, raw_preds = detect(file.getvalue(), 2 if dense else 1)
 
     preds = [p for p in raw_preds if p["confidence"] >= CONF_THRESHOLD]
     preds = dedupe(preds, OVERLAP_THRESHOLD)
